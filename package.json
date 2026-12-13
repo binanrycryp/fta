@@ -1,0 +1,16 @@
+{
+  "name": "freebuff-pool",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FTR account pool desktop console",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "desktop": "npm --prefix desktop start",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:smoke": "npm --prefix desktop run smoke",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "build": "scripts/build.sh",
+    "engine:build": "cd engine && build.bat"
+  }
+}

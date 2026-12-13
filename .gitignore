@@ -1,0 +1,39 @@
+# dependencies / builds
+node_modules/
+web/dist/
+core/target/
+bin/
+
+# runtime state
+data/*.json
+data/*.tmp
+.tmp/
+*.log
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# desktop shell
+desktop/node_modules/
+desktop/.logs/
+desktop/dist/
+desktop/.smoke.png
+
+# build output
+release/
+*.exe
+*.obj
+*.pdb
+engine/*.obj
+web/src/img/ai-respon.png
+
+# local tooling
+.agents/
+.qodo/
+skills-lock.json
+
+# runtime data
+data/

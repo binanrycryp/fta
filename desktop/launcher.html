@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FTR Pool</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #000;
+    color: #fff;
+    font: 14px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+  button, a { -webkit-app-region: no-drag; }
+  .mark {
+    width: 56px; height: 56px; border-radius: 14px;
+    object-fit: cover; background: #111;
+  }
+  h1 { font-size: 22px; margin: 18px 0 2px; letter-spacing: -0.01em; }
+  .sub { color: #aaa; font-size: 12.5px; }
+  .panel {
+    margin-top: 22px;
+    border: 1px solid #262626;
+    background: #0b0b0b;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+  .row + .row { margin-top: 9px; }
+  .row span:first-child { color: #8a8a8a; flex: 0 0 auto; }
+  .row span:last-child { color: #d4d4d4; text-align: right; word-break: break-all; }
+  .status {
+    margin-top: 20px; min-height: 40px; display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px; color: #aaa;
+  }
+  .status.error { color: #ff8a66; }
+  .dot {
+    width: 14px; height: 14px; margin-top: 2px; flex: 0 0 auto;
+    border: 2px solid #333; border-top-color: #ff00c8; border-radius: 50%;
+    animation: spin 0.8s linear infinite; display: none;
+  }
+  .status.busy .dot { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spacer { flex: 1; }
+  .actions { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+  button {
+    font: inherit; border-radius: 10px; border: 1px solid transparent;
+    padding: 11px 16px; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .primary { background: #ff00c8; color: #14000f; font-weight: 600; }
+  .primary:hover:not(:disabled) { background: #ff3ad4; }
+  .ghost { background: #111; border-color: #2a2a2a; color: #e6e6e6; }
+  .ghost:hover:not(:disabled) { border-color: #4a4a4a; background: #161616; }
+  .foot { margin-top: 14px; display: flex; justify-content: space-between; font-size: 11.5px; color: #6f6f6f; }
+  .foot button { background: none; border: 0; color: #6f6f6f; padding: 0; font-size: 11.5px; text-decoration: underline; }
+  .foot button:hover { color: #aaa; }
+</style>
+</head>
+<body>
+  <img class="mark" src="build/icon.png" alt="" />
+  <h1>FTR Pool</h1>
+  <div class="sub">Local gateway for pooled Freebuff accounts</div>
+
+  <div class="panel">
+    <div class="row"><span>Data folder</span><span id="dataDir">…</span></div>
+    <div class="row"><span>Mode</span><span id="mode">Real data</span></div>
+    <div class="row"><span>Version</span><span id="version">…</span></div>
+  </div>
+
+  <div class="status" id="status"><div class="dot"></div><div id="statusText">Ready. Your data stays in the folder above.</div></div>
+
+  <div class="spacer"></div>
+
+  <div class="actions">
+    <button class="primary" id="start">Start FTR Pool</button>
+    <button class="ghost" id="openData">Open data folder</button>
+  </div>
+  <div class="foot">
+    <span>Services start only when you press Start.</span>
+    <button id="quit">Quit</button>
+  </div>
+
+<script>
+  const api = window.ftrLauncher;
+  const $ = (id) => document.getElementById(id);
+  const status = $('status');
+  const statusText = $('statusText');
+
+  api.info().then((info) => {
+    $('dataDir').textContent = info.dataDir;
+    $('dataDir').title = info.dataDir;
+    $('version').textContent = 'v' + info.version;
+    $('mode').textContent = info.packaged ? 'Installed · real data' : 'Development · real data';
+  });
+
+  api.onStatus(({ text, error }) => {
+    statusText.textContent = text;
+    status.classList.toggle('error', !!error);
+    status.classList.toggle('busy', !error);
+  });
+
+  $('start').addEventListener('click', async () => {
+    $('start').disabled = true;
+    $('start').textContent = 'Starting…';
+    status.classList.add('busy');
+    statusText.textContent = 'Starting services…';
+    const res = await api.start();
+    if (!res.ok) {
+      status.classList.remove('busy');
+      status.classList.add('error');
+      statusText.textContent = res.error || 'Could not start FTR Pool.';
+      $('start').disabled = false;
+      $('start').textContent = 'Retry';
+    }
+  });
+
+  $('openData').addEventListener('click', () => api.openData());
+  $('quit').addEventListener('click', () => api.quit());
+</script>
+</body>
+</html>
